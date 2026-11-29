@@ -23,22 +23,15 @@ El proyecto usa Java 17 como versión objetivo, Spring Boot 4.0.10, Maven Wrappe
    mysql -h 127.0.0.1 -P 3306 -u TU_USUARIO -p < database/schema.sql
    ```
 
-2. Configura las credenciales en la terminal. Este ejemplo usa zsh y oculta la contraseña mientras la escribes.
-
-   ```zsh
-   read 'DB_USER?Usuario de MySQL: '
-   read -s 'DB_PASSWORD?Contraseña de MySQL: '
-   echo
-   export DB_USER DB_PASSWORD
-   ```
-
-   La URL JDBC predeterminada es `jdbc:mysql://localhost:3306/peliculas_db`. Si MySQL usa otro servidor o puerto, exporta `DB_URL` con la URL correspondiente antes de arrancar. Hibernate valida el esquema en el arranque.
-
-3. Arranca la aplicación desde la misma terminal.
+2. Desde la raíz del proyecto, arranca el backend con Bash (en Windows, usa Git Bash).
 
    ```bash
-   ./mvnw spring-boot:run
+   bash arrancar.sh
    ```
+
+   El script usa las variables `DB_USER` y `DB_PASSWORD` si están configuradas y pide las que falten. La contraseña se escribe sin mostrar caracteres. Usa una cuenta de MySQL con permisos sobre `peliculas_db`.
+
+   La URL JDBC predeterminada es `jdbc:mysql://localhost:3306/peliculas_db`. Si MySQL usa otro servidor o puerto, exporta `DB_URL` con la URL correspondiente antes de arrancar. Hibernate valida el esquema en el arranque.
 
    La API estará disponible en `http://localhost:8080`. Puedes comprobar el arranque con `GET http://localhost:8080/api/actores`. Debe devolver `200 OK` y una lista, que estará vacía si todavía no hay actores.
 
