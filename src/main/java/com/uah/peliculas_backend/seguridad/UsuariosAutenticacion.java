@@ -1,6 +1,7 @@
 package com.uah.peliculas_backend.seguridad;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -14,8 +15,10 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Consumer;
 
 @Component
 class UsuariosAutenticacion implements AuthenticationProvider {
@@ -30,11 +33,19 @@ class UsuariosAutenticacion implements AuthenticationProvider {
 
     @Override
     public Authentication authenticate(Authentication solicitud) {
+        return autenticar("/api/usuarios/sesion", headers -> headers.setBasicAuth(
+                solicitud.getName(), solicitud.getCredentials().toString(), StandardCharsets.UTF_8));
+    }
+
+    Authentication autenticarToken(String autorizacion) {
+        return autenticar("/api/usuarios/sesion/catalogo",
+                headers -> headers.set(HttpHeaders.AUTHORIZATION, autorizacion));
+    }
+
+    private Authentication autenticar(String ruta, Consumer<HttpHeaders> cabeceras) {
         Sesion sesion;
         try {
-            sesion = usuarios.get().uri("/api/usuarios/sesion")
-                    .headers(headers -> headers.setBasicAuth(
-                            solicitud.getName(), solicitud.getCredentials().toString()))
+            sesion = usuarios.get().uri(ruta).headers(cabeceras)
                     .retrieve().body(Sesion.class);
         } catch (RestClientResponseException ex) {
             if (ex.getStatusCode().value() == 401) {

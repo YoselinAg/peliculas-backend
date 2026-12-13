@@ -11,6 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 @Configuration
@@ -31,7 +32,7 @@ class CatalogoSeguridad {
             }
         };
 
-        return http.authenticationProvider(usuarios)
+        return http.addFilterBefore(new CatalogoBearerFiltro(usuarios, entrada), BasicAuthenticationFilter.class)
                 .sessionManagement(config -> config.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(config -> config.csrfTokenRepository(csrf))
                 .exceptionHandling(config -> config.authenticationEntryPoint(entrada))
