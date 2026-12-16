@@ -46,6 +46,12 @@ El proyecto usa Java 17 como versión objetivo, Spring Boot 4.0.10, Maven Wrappe
 
 En Postman, usa **Body → raw → JSON** para `POST` y `PUT`, y **Body → none** para `GET` y `DELETE`. Sustituye `{id}` por el identificador real del recurso.
 
+Las consultas de películas y actores son públicas. Las altas, ediciones y bajas requieren **Basic Auth** con una cuenta `ROLE_ADMIN` de `usuarios-backend`. El catálogo consulta ese servicio en `http://localhost:8081` por defecto. Si lo ejecutas en otra dirección, configura `USUARIOS_BASE_URL` antes de arrancar películas.
+
+Antes de una escritura, solicita `GET /api/catalogo/csrf` y conserva en Postman la cookie `XSRF-TOKEN-CATALOGO`. Envía el valor de `token` en la cabecera `X-XSRF-TOKEN-CATALOGO` o usa el nombre devuelto en `headerName`. Usa la misma URL base para la petición del token y la escritura. Puedes usar `http://localhost:8080` directamente o `http://localhost:8082` a través del Gateway. Si cambias de cuenta al probar, pide un token nuevo.
+
+Con un token válido, una escritura sin credenciales devuelve `401` y una cuenta normal recibe `403`. Un token ausente o inválido también devuelve `403`. Si el servicio de usuarios no responde al autenticar la cuenta, la petición devuelve `503`.
+
 | Método | Ruta | Operación | Body | Éxito |
 | --- | --- | --- | --- | --- |
 | GET | `/api/actores` | Listar o buscar actores | — | `200 OK` |
